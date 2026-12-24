@@ -1,0 +1,91 @@
+# P1 Reader: reads the smart meter's P1 port and sends electricity and gas
+# usage to Home Assistant. Wemos D1 mini (ESP8266), no transistor: the data
+# line has a 1k pull-up to 3V3 and is inverted in software.
+# The meter sends a telegram every second. Power and current are averaged
+# over 10 s and voltage over 60 s before they reach Home Assistant, so its
+# database isn't written every second; the energy and gas totals pass straight
+# through.
+
+esphome:
+  name: p1-reader
+  friendly_name: P1 Reader
+
+esp8266:
+  board: d1_mini
+
+# The meter's data comes in on RX (GPIO3), which the serial log also uses.
+logger:
+  baud_rate: 0
+
+api:
+  encryption:
+    key: !secret p1_reader_api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    password: !secret ap_password
+
+captive_portal:
+
+uart:
+  id: p1_uart
+  rx_pin:
+    number: GPIO3
+    inverted: true
+  baud_rate: 115200
+  rx_buffer_size: 1700
+
+dsmr:
+  uart_id: p1_uart
+  max_telegram_length: 1700
+
+sensor:
+  - platform: dsmr
+    energy_delivered_tariff1:
+      name: Electricity used, low rate
+    energy_delivered_tariff2:
+      name: Electricity used, normal rate
+    energy_returned_tariff1:
+      name: Electricity returned, low rate
+    energy_returned_tariff2:
+      name: Electricity returned, normal rate
+    power_delivered:
+      name: Power use
+      filters:
+        - throttle_average: 10s
+    power_returned:
+      name: Power returned
+      filters:
+        - throttle_average: 10s
+    voltage_l1:
+      name: Voltage
+      filters:
+        - throttle_average: 60s
+    current_l1:
+      name: Current
+      filters:
+        - throttle_average: 10s
+    gas_delivered:
+      name: Gas used
+
+  - platform: wifi_signal
+    name: Wi-Fi signal
+    update_interval: 60s
+
+  - platform: uptime
+    name: Uptime
+
+text_sensor:
+  - platform: dsmr
+    identification:
+      name: Meter
+    p1_version:
+      name: P1 version
+    electricity_tariff:
+      name: Current rate
