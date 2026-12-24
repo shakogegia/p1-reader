@@ -6,7 +6,9 @@ Built with a Wemos D1 mini (ESP8266) running [ESPHome](https://esphome.io/) and 
 
 **Status:** built and working. The box is printed, and the readings feed Home Assistant's Energy dashboard.
 
-![Enclosure](out/view-exploded.png)
+| | |
+|---|---|
+| ![Render of the closed box with its cable](out/studio-closed.jpg) | ![Render of the open box with the lid beside it](out/studio-open.jpg) |
 
 ## The meters
 
@@ -92,12 +94,12 @@ The pull-up goes to **3V3, never 5V**, because the ESP8266's pins are 3.3V. No t
    - pin 5 → the jumper for **RX**
    - a fourth jumper for **3V3**
 5. Solder the **1 kΩ resistor between the RX wire and the 3V3 wire**, right at the joints, and cover it with heat-shrink.
-6. Push the four Dupont housings onto the D1's pins. On the D1 mini (component side up, USB toward you):
+6. **Check the adapter before the D1 goes on:** plug the cable into the meter and measure DC volts at the Dupont connectors. 5V to G should read about **5V**, and 3V3 to G should read **nothing**. The meter can't be harmed by a wiring mistake: its P1 power is limited to 250 mA and the port is isolated from the mains side. The D1 can: 5V on its 3V3 pin, or 5V and G swapped, can destroy it.
+7. Push the four Dupont housings onto the D1's pins. On the D1 mini (component side up, USB toward you):
    - **5V** is the right-hand pin nearest the USB, and **G** is next to it
    - **3V3** is the left-hand pin nearest the USB
    - **RX** is second from the far (antenna) end on the right-hand side
-   **Before step 6, check the adapter:** plug the cable into the meter and measure DC volts at the Dupont connectors. 5V to G should read about **5V**, and 3V3 to G should read **nothing**. The meter can't be harmed by a wiring mistake: its P1 power is limited to 250 mA and the port is isolated from the mains side. The D1 can: 5V on its 3V3 pin, or 5V and G swapped, can destroy it.
-7. Put a dab of hot glue or a strip of tape across the housings so they can't creep off the pins.
+8. Put a dab of hot glue or a strip of tape across the housings so they can't creep off the pins.
 
 The 4 wires plus the resistor make a small bundle. Under the board there's a channel between the two header rows for it.
 
@@ -107,7 +109,7 @@ A two-part printed box, 47 × 31 × 35 mm. It needs no screws or glue, so the D1
 
 | | |
 |---|---|
-| ![Assembly](out/view-assembly.png) | ![Cutaway](out/view-cutaway.png) |
+| ![Exploded view](out/view-exploded.png) | ![Cutaway](out/view-cutaway.png) |
 
 - **The D1 mini sits component side up, headers pointing down,** with the Dupont connectors hanging under it. Below the board there's 24 mm for the headers, the housings and the wire bend.
 - **USB end:** the micro-USB socket under the board drops into a snug pocket in the end wall. A window from outside takes a USB plug, for backup power. A block on the lid presses that end down.
@@ -129,7 +131,7 @@ The base prints standing on its floor, and the lid upside down.
 
 **3D viewer:** open [`out/viewer.html`](out/viewer.html) in a browser to turn the model around, explode it, cut it in half, or hide the lid or the board. It loads three.js from a CDN, so it needs internet.
 
-**Rebuilding:** `python3 tools/build.py` makes the STLs, sliced 3MFs, renders and viewer. It needs OpenSCAD with the Manifold backend (the `openscad-nightly` snap) and Bambu Studio (the `bambu-studio` snap). The viewer step also needs NumPy.
+**Rebuilding:** `python3 tools/build.py` makes the STLs, sliced 3MFs, renders and viewer. It needs OpenSCAD with the Manifold backend (the `openscad-nightly` snap) and Bambu Studio (the `bambu-studio` snap). The viewer step also needs NumPy. The two studio renders at the top come from `python3 tools/studio.py`, which needs Blender's Python module (`pip install bpy`).
 
 ## Power
 
@@ -175,6 +177,8 @@ If you use the ESPHome dashboard, add these to its own `secrets.yaml` and paste 
 | `enclosure.scad` | OpenSCAD model of the box. All sizes are parameters at the top. |
 | `out/p1-reader.3mf` | Base and lid on one plate, sliced for the Bambu A1 |
 | `out/base.*`, `out/lid.*` | Each part alone: STLs, plus 3MFs sliced for the Bambu A1 |
-| `out/view-*.png` | Renders |
+| `out/studio-*.jpg` | Studio renders, closed and open |
+| `out/view-*.png` | Technical renders |
 | `out/viewer.html` | 3D viewer |
-| `tools/build.py` | Rebuilds everything in `out/` |
+| `tools/build.py` | Rebuilds everything in `out/` except the studio renders |
+| `tools/studio.py` | Makes the studio renders |
