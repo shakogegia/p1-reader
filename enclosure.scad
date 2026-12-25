@@ -1,6 +1,5 @@
-// Enclosure for the P1 reader: a Wemos D1 mini with its header pins pointing
-// down and four Dupont connectors on them, fed by a flat RJ12 cable from the
-// smart meter's P1 port.
+// Enclosure for the P1 reader: a Wemos D1 mini without header pins, with a flat
+// RJ12 cable from the smart meter's P1 port soldered straight to it.
 // Units: mm. Coordinates: x runs along the board (x = 0 is the inside face of
 // the USB end wall), y across it, z up (z = 0 is the inside of the floor).
 //
@@ -8,7 +7,7 @@
 //   base  open box, prints standing on its floor
 //   lid   prints upside down, its top face on the bed
 //
-// How the board is held, without screws or glue so it lifts out for reuse:
+// How the board is held, without screws or glue so it lifts out again:
 //   - the micro-USB end: the USB socket (under the board on the D1 mini) rests
 //     on a shelf and sits in a pocket in the end wall, and a block on the lid
 //     presses the board down
@@ -30,10 +29,10 @@ usb_w = 7.5;        // micro-USB socket width
 usb_h = 2.6;        // micro-USB socket height off the board
 usb_over = 0.8;     // how far the socket sticks out past the board edge
 usb_dy = 0;         // socket offset from the board's centre line (+ = toward the 3V3 side)
-pin0 = 3.0;         // first header pin from the USB edge (only used for the stand-in)
+pin0 = 3.0;         // first pin hole from the USB edge (only used for the stand-in)
 
 /* [Room for the wiring] */
-below = 24;         // board underside to floor: header plastic 2.5 + Dupont housing 14 + room to bend the wires
+below = 12;         // board underside to floor: the cable (its top is at 7) + room to bend the wires and for the resistor
 above = 7;          // board top to the underside of the lid
 
 /* [Cable: sized loose; the cable tie holds it] */
@@ -173,11 +172,21 @@ module lid() {
 
 bx = gap;     // board corner
 by = clear;
-rows = [1.37, pcb_w - 1.37];            // header rows: right-hand (5V side), left-hand (3V3 side)
+rows = [1.37, pcb_w - 1.37];            // pin rows: right-hand (5V side), left-hand (3V3 side)
 function pin(row, i) = [bx + pin0 + i * 2.54, by + rows[row], 0];
-DUPONT = [[0, 0, "#c0392b"], [0, 1, "#222222"], [0, 6, "#e0b020"], [1, 0, "#e07a20"]];  // 5V, G, RX, 3V3
+SOLDERED = [[0, 0], [0, 1], [0, 6], [1, 0]];  // 5V, G, RX, 3V3
+WIRES = ["#c0392b", "#222222", "#e0b020"];    // 5V, G, RX; only the resistor goes to 3V3
 
-module pcb_standin() { translate([bx, by, zb]) cube([pcb_l, pcb_w, pcb_t]); }
+module path(pts, r) {  // a round wire through the points
+    for (i = [0:len(pts) - 2]) hull() for (p = [pts[i], pts[i + 1]]) translate(p) sphere(r = r, $fn = 16);
+}
+
+module pcb_standin() {
+    difference() {
+        translate([bx, by, zb]) cube([pcb_l, pcb_w, pcb_t]);
+        for (r = [0, 1], i = [0:7]) translate(pin(r, i)) translate([0, 0, zb - 1]) cylinder(d = 1, h = pcb_t + 2, $fn = 24);
+    }
+}
 module esp_standin() {
     translate([bx + pcb_l - 24, by + (pcb_w - 16) / 2, zt]) cube([24, 16, 0.8]);
     translate([bx + pcb_l - 23, by + (pcb_w - 12) / 2, zt + 0.8]) cube([15, 12, 2.2]);
@@ -186,21 +195,30 @@ module usb_standin() {
     translate([bx - usb_over, usb_y - usb_w / 2, usb_bottom ? zb - usb_h : zt]) cube([5.5, usb_w, usb_h]);
     translate([bx + 10, by + pcb_w / 2 - 3, zb - 1.7]) cube([10, 6, 1.7]);  // CH340 under the board
 }
-module header_standin() {
-    for (r = [0, 1], i = [0:7]) translate(pin(r, i)) translate([-1.27, -1.27, zb - 2.5]) cube([2.54, 2.54, 2.5]);
+module pads_standin() {  // the plated pin holes
+    for (r = [0, 1], i = [0:7]) translate(pin(r, i)) translate([0, 0, zb - 0.05]) difference() {
+        cylinder(d = 1.7, h = pcb_t + 0.1, $fn = 24);
+        translate([0, 0, -1]) cylinder(d = 1, h = pcb_t + 2, $fn = 24);
+    }
 }
-module pins_standin() {
-    for (r = [0, 1], i = [0:7]) translate(pin(r, i)) translate([-0.32, -0.32, zb - 8.5]) cube([0.64, 0.64, 8.5 + pcb_t + 2.5]);
+module joints_standin() {  // solder on top of the board
+    for (s = SOLDERED) translate(pin(s[0], s[1])) translate([0, 0, zt]) cylinder(d1 = 1.7, d2 = 0.7, h = 1.1, $fn = 24);
 }
-module dupont_standin() {
-    for (d = DUPONT) translate(pin(d[0], d[1])) translate([-1.27, -1.27, zb - 2.5 - 14]) cube([2.54, 2.54, 14]);
+module wire_standin(k) {  // from the cable's cut end up into its hole from below
+    p = pin(SOLDERED[k][0], SOLDERED[k][1]);
+    from = [x1 - 8, Y / 2 + (k - 1) * 1.6, cable_z];
+    path([from, from + [-1.5, 0, 0], [p.x + 1.5, p.y + 0.8, cable_z + 0.5], [p.x, p.y, cable_z + 2], [p.x, p.y, zb + 0.5]], 0.5);
 }
-module wire_standin(k) {
-    d = DUPONT[k];
-    p = pin(d[0], d[1]);
-    end = [x1 - 8, Y / 2 + (k - 1.5) * 1.3, cable_z];
-    hull() { translate([p.x, p.y, zb - 16.5]) sphere(r = 0.6); translate([p.x, p.y, zb - 19]) sphere(r = 0.6); }
-    hull() { translate([p.x, p.y, zb - 19]) sphere(r = 0.6); translate(end) sphere(r = 0.6); }
+// the resistor, under the board from RX to 3V3
+res_a = pin(0, 6) + [0, 0, zb - 4];
+res_b = pin(1, 0) + [0, 0, zb - 4];
+module resistor_standin() {
+    d = (res_b - res_a) / norm(res_b - res_a);
+    m = (res_a + res_b) / 2;
+    path([m - d * 2.4, m + d * 2.4], 1.2);
+}
+module resistor_legs_standin() {  // in their insulating sleeves
+    path([res_a + [0, 0, 4.5], res_a, res_b, res_b + [0, 0, 4.5]], 0.45);
 }
 module cable_standin() {
     translate([x1 - 8, Y / 2 - cable_w / 2, anchor_h]) cube([X + wall + 22 - (x1 - 8), cable_w, cable_t]);
@@ -209,10 +227,11 @@ module board_standin() {
     color("#1f4e8c") pcb_standin();
     color("#b9bcc0") esp_standin();
     color("#b9bcc0") usb_standin();
-    color("#1a1a1a") header_standin();
-    color("#c8a648") pins_standin();
-    color("#151515") dupont_standin();
-    for (k = [0:3]) color(DUPONT[k][2]) wire_standin(k);
+    color("#c8a648") pads_standin();
+    color("#c4c7ca") joints_standin();
+    for (k = [0:2]) color(WIRES[k]) wire_standin(k);
+    color("#d8b98a") resistor_standin();
+    color("#e07a20") resistor_legs_standin();
 }
 
 // ---------------------------------------------------------------- parts

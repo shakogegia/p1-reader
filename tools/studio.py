@@ -21,8 +21,8 @@ FLOOR = -1.6  # underside of the box; the model has z = 0 inside the box
 
 # Per image: camera position, the point it looks at, and the lens in mm
 SHOTS = {
-    "closed": ((-118, -138, 92), (31, 17, 14), 64),
-    "open": ((-92, -165, 150), (30, -4, 8), 62),
+    "closed": ((-118, -138, 92), (31, 17, 8), 64),
+    "open": ((-92, -165, 150), (30, -4, 5), 62),
 }
 
 
@@ -120,7 +120,8 @@ def add_cable(verts, mat):
 
 
 def add_board(parts):
-    look = {"pcb": (0.35, 0), "usb": (0.3, 1), "headers": (0.5, 0), "pins": (0.25, 1), "dupont": (0.5, 0)}
+    look = {"pcb": (0.35, 0), "usb": (0.3, 1), "pads": (0.3, 1), "joints": (0.25, 1),
+            "resistor": (0.5, 0), "resistor-legs": (0.45, 0)}
     for name, (v, f, colour) in parts.items():
         if name in look or name.startswith("wire"):
             rough, metal = look.get(name, (0.45, 0))
