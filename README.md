@@ -2,7 +2,7 @@
 
 A small Wi-Fi box that plugs into the smart meter's P1 port and gives Home Assistant live electricity and gas usage. The data comes straight from the meter, so it doesn't depend on your energy supplier having an API.
 
-Built with a Wemos D1 mini (ESP8266) running [ESPHome](https://esphome.io/) and its built-in [`dsmr`](https://esphome.io/components/sensor/dsmr.html) component.
+Built with a Wemos D1 mini (ESP8266) running [ESPHome](https://esphome.io/) and its built-in [`dsmr`](https://esphome.io/components/sensor/dsmr.html) component. An ESP32 should work too, with [two changes to the config](#using-an-esp32).
 
 **Read the story:** [A Tiny Box That Reads My Smart Meter](https://gegia.dev/p1-reader)
 
@@ -155,6 +155,24 @@ p1_reader_api_key: "..."   # 32-byte base64, the ESPHome dashboard generates one
 If you use the ESPHome dashboard, add these to its own `secrets.yaml` and paste the config in there.
 
 **RX is shared with USB.** Do the first flash over USB with the meter **unplugged**, and send every update after that over Wi-Fi (OTA). The serial log is turned off (`baud_rate: 0`) so it doesn't use the same pin.
+
+## Using an ESP32
+
+The build here uses a D1 mini, but ESPHome's `dsmr` component runs on the ESP32 as well. The config below passes ESPHome's validation for an ESP32 dev board, but it hasn't been tried on a meter.
+
+1. In `p1-reader.yaml`, replace the `esp8266:` block with your board:
+
+   ```yaml
+   esp32:
+     board: esp32dev
+   ```
+
+2. Change `rx_pin` from `GPIO3` to a free pin, such as `GPIO16`, and solder the data wire there. Boards with PSRAM often use GPIO16 themselves, so pick another pin on those. The data line then no longer shares a pin with USB.
+
+The rest of the wiring is the same: 5V, GND, and the 1 kΩ pull-up from the data line to **3V3**. Two things to watch:
+
+- **Power:** an ESP32 can draw more than an ESP8266 when Wi-Fi starts, and the port supplies 250 mA at most. If it keeps restarting, see [Power](#power).
+- **Enclosure:** the printed box fits the D1 mini. For another board, change the sizes at the top of [`enclosure.scad`](enclosure.scad), or use a different box.
 
 ## Home Assistant
 
