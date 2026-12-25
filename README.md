@@ -108,7 +108,7 @@ A two-part printed box, 47 × 31 × 23 mm. It needs no screws or glue, so the bo
 
 | | |
 |---|---|
-| ![Exploded view](out/view-exploded.png) | ![Cutaway](out/view-cutaway.png) |
+| ![Exploded view](out/studio-exploded.jpg) | ![Cutaway](out/view-cutaway.png) |
 
 - **The D1 mini sits component side up,** with the wires and the resistor under it. Below the board there's 12 mm for the cable, the resistor and the wire bends.
 - **USB end:** the micro-USB socket under the board drops into a snug pocket in the end wall. A window from outside takes a USB plug, for backup power. A block on the lid presses that end down.
@@ -130,7 +130,7 @@ The base prints standing on its floor, and the lid upside down.
 
 **3D viewer:** open [`out/viewer.html`](out/viewer.html) in a browser to turn the model around, explode it, cut it in half, or hide the lid or the board. It loads three.js from a CDN, so it needs internet.
 
-**Rebuilding:** `python3 tools/build.py` makes the STLs, sliced 3MFs, renders and viewer. It needs OpenSCAD with the Manifold backend (the `openscad-nightly` snap) and Bambu Studio (the `bambu-studio` snap). The viewer step also needs NumPy. The two studio renders at the top come from `python3 tools/studio.py`, which needs Blender's Python module (`pip install bpy`).
+**Rebuilding:** `python3 tools/build.py` makes the STLs, sliced 3MFs, renders and viewer. It needs OpenSCAD with the Manifold backend (the `openscad-nightly` snap) and Bambu Studio (the `bambu-studio` snap). The viewer step also needs NumPy. The studio renders come from `python3 tools/studio.py`, which needs Blender's Python module (`pip install bpy`).
 
 ## Power
 
@@ -193,7 +193,7 @@ The rest of the wiring is the same: 5V, GND, and the 1 kΩ pull-up from the data
 | `enclosure.scad` | OpenSCAD model of the box. All sizes are parameters at the top. |
 | `out/p1-reader.3mf` | Base and lid on one plate, sliced for the Bambu A1 |
 | `out/base.*`, `out/lid.*` | Each part alone: STLs, plus 3MFs sliced for the Bambu A1 |
-| `out/studio-*.jpg` | Studio renders, closed and open |
+| `out/studio-*.jpg` | Studio renders: closed, open and exploded |
 | `out/view-*.png` | Technical renders |
 | `out/viewer.html` | 3D viewer |
 | `tools/build.py` | Rebuilds everything in `out/` except the studio renders |
