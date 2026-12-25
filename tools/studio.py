@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Render the README's studio images of the box: out/studio-closed.jpg, with the
-lid on, and out/studio-open.jpg, with the lid lying upside down beside it.
+"""Render the studio images of the box: out/studio-closed.jpg, with the lid on,
+out/studio-open.jpg, with the lid lying upside down beside it, and
+out/studio-exploded.jpg, with the board and lid lifted out of the base.
 
 The shapes come from out/viewer.html, so run `tools/build.py viewer` first if
 the model changed. Rendering uses Blender's Cycles, as a Python module:
 
     pip install bpy        # its version has to match your Python version
 
-Usage: python3 tools/studio.py [closed] [open] [--draft]   (default: both)
+Usage: python3 tools/studio.py [closed] [open] [exploded] [--draft]   (default: all)
 """
 import base64, json, math, pathlib, re, sys
 
@@ -23,7 +24,9 @@ FLOOR = -1.6  # underside of the box; the model has z = 0 inside the box
 SHOTS = {
     "closed": ((-118, -138, 92), (31, 17, 8), 64),
     "open": ((-92, -165, 150), (30, -4, 5), 62),
+    "exploded": ((-122, -160, 140), (25, 14, 29), 58),
 }
+LIFT = {"board": 25, "lid": 48}  # how far the parts rise in the exploded image, in mm
 
 
 def load_parts():
@@ -119,15 +122,15 @@ def add_cable(verts, mat):
     ob.data.shade_smooth()
 
 
-def add_board(parts):
+def add_board(parts, lift=0):
     look = {"pcb": (0.35, 0), "usb": (0.3, 1), "pads": (0.3, 1), "joints": (0.25, 1),
             "resistor": (0.5, 0), "resistor-legs": (0.45, 0)}
     for name, (v, f, colour) in parts.items():
         if name in look or name.startswith("wire"):
             rough, metal = look.get(name, (0.45, 0))
-            add_mesh(name, v, f, material(name, colour, rough, metal, bevel=0.08))
+            add_mesh(name, v + (0, 0, lift), f, material(name, colour, rough, metal, bevel=0.08))
     # The radio module: its own small board, the metal can and the antenna trace
-    v = parts["esp"][0]
+    v = parts["esp"][0] + (0, 0, lift)
     lo, hi = v.min(0), v.max(0)
     cy, top = (lo[1] + hi[1]) / 2, lo[2] + 0.8
     add_box("module", lo, (hi[0], hi[1], top), material("module", "#15202b", 0.4))
@@ -162,12 +165,14 @@ def render(shot, draft):
     if shot == "open":  # turned over, top face on the table, in front of the box
         v = v * (1, -1, -1)
         v = v + (6, -12 - v[:, 1].max(), FLOOR - v[:, 2].min())
+    if shot == "exploded":
+        v = v + (0, 0, LIFT["lid"])
     lid = add_mesh("lid", v, f, pla)
     if shot == "open":
         a, c = math.radians(-9), Vector(((v.min(0) + v.max(0)) / 2).tolist())
         lid.rotation_euler.z = a
         lid.location = c - lid.rotation_euler.to_matrix() @ c
-    add_board(parts)
+    add_board(parts, LIFT["board"] if shot == "exploded" else 0)
     add_cable(parts["cable"][0], material("cable", "#202020", 0.45))
 
     s = 3000
