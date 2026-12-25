@@ -6,8 +6,6 @@ Built with a Wemos D1 mini (ESP8266) running [ESPHome](https://esphome.io/) and 
 
 **Read the story:** [A Tiny Box That Reads My Smart Meter](https://gegia.dev/p1-reader)
 
-**Status:** the wiring and firmware work, and the readings feed Home Assistant's Energy dashboard. That was built with plug-on connectors in a taller box. The soldered version in the smaller box described here hasn't been built yet.
-
 | | |
 |---|---|
 | ![Render of the closed box with its cable](out/studio-closed.jpg) | ![Render of the open box with the lid beside it](out/studio-open.jpg) |
@@ -33,7 +31,7 @@ SMR 5.0 means the port supplies **5V, up to 250 mA**, and sends a telegram every
 | **10 µF capacitor** | Only if it won't start from the port. Ceramic. |
 | **Enclosure** | Printed: [`enclosure.scad`](enclosure.scad), files in [`out/`](out/) |
 
-There are no header pins, connectors or jumper wires. **The cable's own wires and the resistor are soldered straight into the D1 mini's holes.** That keeps the box small and leaves nothing to work loose. To reuse the D1 mini later, unsolder the three wires and the resistor.
+**The cable's own wires and the resistor are soldered straight into the D1 mini's holes.** That keeps the box small and leaves nothing to work loose. To reuse the D1 mini later, unsolder the three wires and the resistor.
 
 ## Wiring
 
@@ -92,7 +90,7 @@ The wires come up through the D1 mini's holes from underneath and are soldered o
 - **3V3** is the left-hand hole nearest the USB
 - **RX** is second from the far (antenna) end on the right-hand side
 
-Do the [first flash over USB](#firmware) before you start, so you know the board works. Then **unplug the USB and the meter**, and keep both unplugged until the last step.
+Do the [first flash over USB](#firmware) before you start, so you know the board works, and set the bare board in the printed base to check it fits. Then **unplug the USB and the meter**, and keep both unplugged until the last step.
 
 1. **Thread the cut end of the cable through the enclosure's cable hole, from outside.** The plug doesn't fit through the hole, so this can't be done afterwards. Slide the base along the cable, out of the way.
 2. Strip about 5 cm of the cable's outer jacket and 3–4 mm of each wire. **Twist pins 1 and 2 together**, and **pins 3 and 6 together**, and tin the ends. Cut pin 4 short and cover it.
