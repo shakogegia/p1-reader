@@ -18,13 +18,13 @@ PARTS = {  # name: (module call, colour, explode factor upward, group)
     "pcb": ("pcb_standin();", "#1f4e8c", 0.8, "board"),
     "esp": ("esp_standin();", "#b9bcc0", 0.8, "board"),
     "usb": ("usb_standin();", "#b9bcc0", 0.8, "board"),
-    "headers": ("header_standin();", "#1a1a1a", 0.8, "board"),
-    "pins": ("pins_standin();", "#c8a648", 0.8, "board"),
-    "dupont": ("dupont_standin();", "#151515", 0.8, "board"),
+    "pads": ("pads_standin();", "#c8a648", 0.8, "board"),
+    "joints": ("joints_standin();", "#c4c7ca", 0.8, "board"),
     "wire-5v": ("wire_standin(0);", "#c0392b", 0.8, "board"),
     "wire-g": ("wire_standin(1);", "#2a2a2a", 0.8, "board"),
     "wire-rx": ("wire_standin(2);", "#e0b020", 0.8, "board"),
-    "wire-3v3": ("wire_standin(3);", "#e07a20", 0.8, "board"),
+    "resistor": ("resistor_standin();", "#d8b98a", 0.8, "board"),
+    "resistor-legs": ("resistor_legs_standin();", "#e07a20", 0.8, "board"),
     "cable": ("cable_standin();", "#202020", 0.0, "cable"),
 }
 
