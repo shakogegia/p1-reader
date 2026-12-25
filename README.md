@@ -108,7 +108,7 @@ A two-part printed box, 47 × 31 × 23 mm. It needs no screws or glue, so the bo
 
 | | |
 |---|---|
-| ![Exploded view](out/studio-exploded.jpg) | ![Cutaway](out/view-cutaway.png) |
+| ![Exploded view](out/studio-exploded.jpg) | ![Cutaway](out/studio-cutaway.jpg) |
 
 - **The D1 mini sits component side up,** with the wires and the resistor under it. Below the board there's 12 mm for the cable, the resistor and the wire bends.
 - **USB end:** the micro-USB socket under the board drops into a snug pocket in the end wall. A window from outside takes a USB plug, for backup power. A block on the lid presses that end down.
@@ -193,7 +193,7 @@ The rest of the wiring is the same: 5V, GND, and the 1 kΩ pull-up from the data
 | `enclosure.scad` | OpenSCAD model of the box. All sizes are parameters at the top. |
 | `out/p1-reader.3mf` | Base and lid on one plate, sliced for the Bambu A1 |
 | `out/base.*`, `out/lid.*` | Each part alone: STLs, plus 3MFs sliced for the Bambu A1 |
-| `out/studio-*.jpg` | Studio renders: closed, open and exploded |
+| `out/studio-*.jpg` | Studio renders: closed, open, exploded and cutaway |
 | `out/view-*.png` | Technical renders |
 | `out/viewer.html` | 3D viewer |
 | `tools/build.py` | Rebuilds everything in `out/` except the studio renders |

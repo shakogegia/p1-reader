@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Render the studio images of the box: out/studio-closed.jpg, with the lid on,
-out/studio-open.jpg, with the lid lying upside down beside it, and
-out/studio-exploded.jpg, with the board and lid lifted out of the base.
+out/studio-open.jpg, with the lid lying upside down beside it,
+out/studio-exploded.jpg, with the board and lid lifted out of the base, and
+out/studio-cutaway.jpg, with the front of the box and lid cut away.
 
 The shapes come from out/viewer.html, so run `tools/build.py viewer` first if
 the model changed. Rendering uses Blender's Cycles, as a Python module:
 
     pip install bpy        # its version has to match your Python version
 
-Usage: python3 tools/studio.py [closed] [open] [exploded] [--draft]   (default: all)
+Usage: python3 tools/studio.py [closed] [open] [exploded] [cutaway] [--draft]   (default: all)
 """
 import base64, json, math, pathlib, re, sys
 
@@ -25,8 +26,10 @@ SHOTS = {
     "closed": ((-118, -138, 92), (31, 17, 8), 64),
     "open": ((-92, -165, 150), (30, -4, 5), 62),
     "exploded": ((-122, -160, 140), (25, 14, 29), 58),
+    "cutaway": ((-52, -190, 72), (31, 10, 8), 92),
 }
 LIFT = {"board": 25, "lid": 48}  # how far the parts rise in the exploded image, in mm
+CUT = 9  # the cutaway image drops the box and lid in front of this y
 
 
 def load_parts():
@@ -87,6 +90,15 @@ def add_box(name, lo, hi, mat):
     v = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
     f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
     return add_mesh(name, v, f, mat)
+
+
+def cut_front(ob, y, mat):
+    """Cut away everything in front of y, and give the cut faces their own material."""
+    cutter = add_box("cutter", (-100, -100, -100), (200, y, 200), mat)
+    cutter.hide_render = True
+    mod = ob.modifiers.new("cut", "BOOLEAN")
+    mod.operation, mod.solver, mod.object = "DIFFERENCE", "EXACT", cutter
+    mod.material_mode = "TRANSFER"
 
 
 def add_cable(verts, mat):
@@ -160,7 +172,7 @@ def render(shot, draft):
     parts = load_parts()
     pla = material("pla", "#d9d6cf", 0.62, layers=True)
 
-    add_mesh("base", *parts["base"][:2], pla)
+    base = add_mesh("base", *parts["base"][:2], pla)
     v, f, _ = parts["lid"]
     if shot == "open":  # turned over, top face on the table, in front of the box
         v = v * (1, -1, -1)
@@ -172,6 +184,10 @@ def render(shot, draft):
         a, c = math.radians(-9), Vector(((v.min(0) + v.max(0)) / 2).tolist())
         lid.rotation_euler.z = a
         lid.location = c - lid.rotation_euler.to_matrix() @ c
+    if shot == "cutaway":
+        section = material("section", "#e39a66", 0.6)
+        cut_front(base, CUT, section)
+        cut_front(lid, CUT, section)
     add_board(parts, LIFT["board"] if shot == "exploded" else 0)
     add_cable(parts["cable"][0], material("cable", "#202020", 0.45))
 
@@ -183,6 +199,8 @@ def render(shot, draft):
     light("key", (-170, 60, 230), (22, 10, 10), 90, 1000000)
     light("fill", (-60, -300, 130), (22, 10, 10), 220, 110000)
     light("rim", (240, 160, 160), (22, 10, 10), 120, 300000)
+    if shot == "cutaway":  # a low light from the front, to see into the box
+        light("inside", (0, -170, 30), (22, 14, 8), 60, 60000)
     scene.world = bpy.data.worlds.new("world")
     scene.world.use_nodes = True
     scene.world.node_tree.nodes["Background"].inputs[0].default_value = (1, 0.98, 0.95, 1)
