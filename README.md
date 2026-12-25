@@ -145,7 +145,6 @@ The config is [`p1-reader.yaml`](p1-reader.yaml). It needs a `secrets.yaml` next
 ```yaml
 wifi_ssid: "..."
 wifi_password: "..."
-ota_password: "..."
 ap_password: "..."
 p1_reader_api_key: "..."   # 32-byte base64, the ESPHome dashboard generates one
 ```

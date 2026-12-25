@@ -22,8 +22,9 @@ api:
     key: !secret p1_reader_api_key
 
 ota:
+  # Only accepts updates encrypted with the API key above.
   - platform: esphome
-    password: !secret ota_password
+    encryption:
 
 wifi:
   ssid: !secret wifi_ssid
