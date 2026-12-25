@@ -4,6 +4,8 @@ A small Wi-Fi box that plugs into the smart meter's P1 port and gives Home Assis
 
 Built with a Wemos D1 mini (ESP8266) running [ESPHome](https://esphome.io/) and its built-in [`dsmr`](https://esphome.io/components/sensor/dsmr.html) component.
 
+**Read the story:** [A Tiny Box That Reads My Smart Meter](https://gegia.dev/p1-reader)
+
 **Status:** the wiring and firmware work, and the readings feed Home Assistant's Energy dashboard. That was built with plug-on connectors in a taller box. The soldered version in the smaller box described here hasn't been built yet.
 
 | | |
